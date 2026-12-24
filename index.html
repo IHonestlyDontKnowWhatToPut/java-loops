@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Java loops: Modules 3 and 4</title>
+<meta name="description" content="Step through Java loops and nested loops, then try exam practice.">
+<style>
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;display:flex;flex-direction:column;font:16px "Segoe UI",system-ui,sans-serif;background:#eef3f3;color:#1d2b2f}
+nav{display:flex;flex-wrap:wrap;gap:4px;align-items:center;background:#10343d;padding:6px 12px}
+nav b{color:#fff;font-weight:600;margin-right:12px}
+nav a{color:#dbe8ea;text-decoration:none;padding:7px 12px;border-radius:7px}
+nav a:hover{background:#1f4a55}nav a[aria-current]{background:#ffd54a;color:#2b2300;font-weight:600}
+nav a:focus-visible{outline:3px solid #fff}
+footer{font-size:13px;padding:5px 12px;color:#41565c}
+iframe{flex:1;width:100%;border:0;min-height:0}
+</style>
+</head>
+<body>
+<nav aria-label="Topics"><b>Java loops</b></nav>
+<iframe title="Lesson"></iframe>
+<footer>Made by Farisya. Examples based on Guru Muda 9.0, Modules 3 and 4 (TK1114 Computer Programming, UKM).</footer>
+<script>{
+const T=[['loops','Basic loops'],['nested','Nested loops'],['flowchart','Flowchart'],['customers','Customers'],['bugs','Break and bugs'],['patterns','Patterns'],['exam','Exam practice']];
+const n=document.querySelector('nav'),f=document.querySelector('iframe');
+T.forEach(([h,t])=>{const a=document.createElement('a');a.href='#'+h;a.textContent=t;n.append(a)});
+function show(){const h=T.some(t=>'#'+t[0]==location.hash)?location.hash.slice(1):'loops';
+ n.querySelectorAll('a').forEach(a=>{if(a.hash=='#'+h)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ const w=document.createElement('iframe');w.title='Lesson: '+T.find(t=>t[0]==h)[1];w.src=h+'.html';w.onload=()=>w.focus();document.querySelector('iframe').replaceWith(w)}
+addEventListener('hashchange',show);show();
+}</script>
+</body>
+</html>

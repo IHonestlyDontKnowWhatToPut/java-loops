@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Customer Orders: while inside for</title>
+<style>
+:root{color-scheme:light;--u:min(2.3vh,1.08vw)}
+*{box-sizing:border-box}
+body{margin:0;background:#eef3f3;color:#1d2b2f;font-family:"Segoe UI",system-ui,sans-serif;font-size:var(--u)}
+main{height:100vh;padding:1em;display:grid;grid-template-columns:56fr 44fr;grid-template-rows:auto minmax(0,1fr);gap:.8em}
+header{grid-column:1/-1;display:flex;align-items:center;gap:1em}
+h1{font-size:1.35em;margin:0;font-weight:600;flex:1}
+button{font:inherit;padding:.45em 1.1em;border-radius:.5em;border:1px solid #8aa0a5;background:#fff;color:#1d2b2f;cursor:pointer}
+button.main{background:#1558b0;border-color:#1558b0;color:#fff}
+button:focus-visible{outline:3px solid #e0a800;outline-offset:2px}
+#code{background:#1e1f22;border-radius:.7em;padding:.8em 0;overflow:auto;display:flex;flex-direction:column;justify-content:center}
+.ln{font-family:Consolas,"Courier New",monospace;line-height:1.75;padding:0 .9em;white-space:pre;color:#e6e6e6;border-left:.3em solid transparent;min-height:1.75em}
+.ln.on{background:#4a4420;border-left-color:#ffd54a}
+.kw{color:#ff9e64}.st{color:#a5d66f}.nu{color:#7cc7ff}.cm{color:#9a9a9a}.cl{color:#5fd3c4}.me{color:#e3c7ff}
+.side{display:flex;flex-direction:column;gap:.8em;min-height:0}
+#msg{margin:0;background:#fff3c4;color:#4d3b00;border-radius:.6em;padding:.6em .9em;font-size:1.25em;font-weight:600;min-height:2.7em;display:flex;align-items:center}
+.vars{display:grid;grid-template-columns:repeat(4,1fr);gap:.7em}
+.vars div,.br{background:#fff;border:1px solid #c5d1d3;border-radius:.6em;padding:.5em .8em}
+.vars span,.lab{font-size:.85em;color:#50646a;display:block}
+.vars b{font-size:1.6em;font-weight:600}
+.br.on{border-color:#1558b0;background:#e3eefb}
+.row{display:flex;gap:.6em;margin-top:.4em}
+.dy{border-radius:.5em;border:1px solid #a9b8bb;background:#fff;padding:.5em 0;width:4.3em;text-align:center;font-size:1.1em}
+.dy.done{background:#d7efd9;color:#17522a}.dy.stop{background:#fbdcdc;color:#8d1c1c}.dy.now{background:#1558b0;color:#fff}
+.con{flex:1;background:#1e1f22;color:#e6e6e6;border-radius:.6em;padding:.7em .9em;min-height:5.6em}
+.con .lab{color:#b0b0b0}
+#out{margin:.3em 0 0;font-family:Consolas,"Courier New",monospace;font-size:1.1em;line-height:1.6;white-space:pre-wrap}
+@media(max-width:800px){:root{--u:15px}main{height:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:none}header{flex-wrap:wrap}h1{flex-basis:100%}.side{order:-1}header{order:-2}.vars{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>while inside for: serving customers</h1><button id="rs">Reset</button><button id="bk">Back</button><button id="pl">Play</button><button id="nx" class="main">Next step</button></header>
+<div id="code" tabindex="0" role="region" aria-label="Java code"></div>
+<div class="side">
+<p id="msg" aria-live="polite"></p>
+<div class="vars"><div><span>c (customer)</span><b id="vc"></b></div><div><span>price</span><b id="vp"></b></div><div><span>cups</span><b id="vu"></b></div><div><span>total</span><b id="vt"></b></div></div>
+<div id="b1" class="br"></div><div id="b2" class="br"></div>
+<div class="con"><span class="lab">Console output</span><pre id="out"></pre></div>
+</div>
+</main>
+<script>
+const $=i=>document.getElementById(i),D=[[6,8.5,9,-1],[8.5,8.5,-1]],f2=x=>x==-1?'-1':x.toFixed(2);
+const L=['Scanner sc = new Scanner(System.in);','int customers = sc.nextInt();','','// Outer: fixed customers','for (int c = 1; c <= customers; c++) {','    int cups = 0;','    double total = 0;','    double price = sc.nextDouble();','','    // Inner: stop at sentinel -1','    while (price != -1) {','        cups++;','        total += price;','        price = sc.nextDouble();','    }','    System.out.printf("Customer #%d: %d cups (RM %.2f)%n", c, cups, total);','}'];
+const RX=/(\/\/.*)|("[^"]*")|\b(int|double|for|while|new)\b|\b(Scanner|System)\b|\b(nextInt|nextDouble|printf)\b|(\d+)/g,CL=['cm','st','kw','cl','me','nu'];
+L.forEach(s=>{const e=document.createElement('div');e.className='ln';let a=0;
+for(const m of s.matchAll(RX)){e.append(s.slice(a,m.index));const x=document.createElement('span');x.className=CL[m.slice(1).findIndex(v=>v!==undefined)];x.textContent=m[0];e.append(x);a=m.index+m[0].length}
+e.append(s.slice(a));$('code').append(e)});
+D.forEach((a,b)=>$('b'+(b+1)).innerHTML='<span class="lab">Customer '+(b+1)+' types</span><div class="row">'+a.map((v,d)=>'<div class="dy" id="d'+b+d+'">'+f2(v)+'</div>').join('')+'</div>');
+const F=[];let o='',R=[0,0],u='-',T=null,p='-';
+const add=(l,c,m,now)=>F.push({l,c,m,now,p,u,T,o,R:[...R]});
+add([],'-','Click Next step to start');
+add([1],'-','Read 2, so there are 2 customers');
+D.forEach((a,b)=>{const c=b+1;p='-';u='-';T=null;
+add([4],c,'Outer loop: serve customer '+c);
+u=0;T=0;add([5,6],c,c==1?'Start with 0 cups and RM 0':'New customer, new bill. Back to 0');
+p=f2(a[0]);R[b]=1;add([7],c,'Read the first price: '+p,1);
+for(let i=0;i<a.length;i++){const v=a[i];
+if(v==-1){add([10],c,'Is -1 != -1? False, so the loop stops',1);break}
+add([10],c,'Is '+f2(v)+' != -1? True, go inside',1);
+u++;add([11],c,'cups++ makes cups = '+u,1);
+const q=T;T+=v;add([12],c,f2(q)+' + '+f2(v)+' = '+f2(T),1);
+p=f2(a[i+1]);R[b]++;add([13],c,a[i+1]==-1?'Read the next price: it is -1':'Read the next price: '+p,1)}
+o+='Customer #'+c+': '+u+' cups (RM '+f2(T)+')\n';
+add([15],c,'Print customer '+c+'. The -1 was never added')});
+p='-';u='-';T=null;add([4],3,'Is 3 <= 2? False, no more customers');
+let k=0,t=null;
+function draw(){const f=F[k];$('vc').textContent=f.c;$('vp').textContent=f.p;$('vu').textContent=f.u;$('vt').textContent=f.T===null?'-':f.T.toFixed(2);$('msg').textContent=f.m;$('out').textContent=f.o;
+document.querySelectorAll('.ln').forEach((e,x)=>e.classList.toggle('on',f.l.includes(x)));
+D.forEach((a,b)=>{$('b'+(b+1)).classList.toggle('on',f.c==b+1);a.forEach((v,i)=>{const rd=i<f.R[b],cur=f.now&&f.c==b+1&&i==f.R[b]-1;$('d'+b+i).className='dy'+(!rd?'':v==-1?' stop':cur?' now':' done')})})}
+function stop(){clearInterval(t);t=null;$('pl').textContent='Play'}
+function go(n){const x=k+n;if(x>=0&&x<F.length){k=x;draw()}if(k==F.length-1)stop()}
+$('nx').onclick=()=>{stop();go(1)};
+$('bk').onclick=()=>{stop();go(-1)};
+$('pl').onclick=()=>{if(t){stop();return}if(k==F.length-1)k=0;draw();$('pl').textContent='Pause';t=setInterval(()=>go(1),1400)};
+$('rs').onclick=()=>{stop();k=0;draw()};
+document.addEventListener('keydown',e=>{if(e.key=='ArrowRight'){e.preventDefault();stop();go(1)}if(e.key=='ArrowLeft'){e.preventDefault();stop();go(-1)}});
+draw();
+</script>
+</body>
+</html>

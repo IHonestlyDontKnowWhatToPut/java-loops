@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exam practice</title>
+<style>
+:root{color-scheme:light;--u:min(2.3vh,1.08vw)}
+*{box-sizing:border-box}
+body{margin:0;background:#eef3f3;color:#1d2b2f;font-family:"Segoe UI",system-ui,sans-serif;font-size:var(--u)}
+main{height:100vh;padding:1em;display:grid;grid-template-columns:54fr 46fr;grid-template-rows:auto minmax(0,1fr);gap:.8em}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.6em;justify-content:space-between}
+header div,#modes{display:flex;flex-wrap:wrap;gap:.5em}
+button{font:inherit;padding:.45em 1em;border-radius:.5em;border:1px solid #8aa0a5;background:#fff;color:#1d2b2f;cursor:pointer}
+button.main,button[aria-pressed=true]{background:#1558b0;border-color:#1558b0;color:#fff}
+#modes button.bad[aria-pressed=true]{background:#a52222;border-color:#a52222}
+#modes button.ok[aria-pressed=true]{background:#1d6b35;border-color:#1d6b35}
+button:focus-visible{outline:3px solid #e0a800;outline-offset:2px}
+#code{background:#1e1f22;border-radius:.7em;padding:.8em 0;overflow:auto;display:flex;flex-direction:column;justify-content:center;font-size:1.12em}
+.ln{font-family:Consolas,"Courier New",monospace;line-height:1.95;padding:0 .9em;white-space:pre;color:#e6e6e6;border-left:.3em solid transparent}
+.ln.on{background:#4a4420;border-left-color:#ffd54a}
+.kw{color:#ff9e64}.st{color:#a5d66f}.nu{color:#7cc7ff}.cm{color:#9a9a9a}.cl{color:#5fd3c4}.me{color:#e3c7ff}
+.side{display:flex;flex-direction:column;gap:.7em;min-height:0}
+#msg{margin:0;background:#fff3c4;color:#4d3b00;border-radius:.6em;padding:.5em .9em;font-size:1.2em;font-weight:600;min-height:3.4em;display:flex;align-items:center}
+#vars{display:flex;gap:.7em}
+#vars div,.br{flex:1;background:#fff;border:1px solid #c5d1d3;border-radius:.6em;padding:.45em .8em}
+.lab{font-size:.85em;color:#50646a;display:block}
+#vars b{font-size:1.5em;font-weight:600}
+#grid{display:grid;gap:.6em}
+.br{display:flex;align-items:center;gap:.6em}
+.br .lab{width:4.5em;font-size:1em}
+.br.on{border-color:#1558b0;background:#e3eefb}
+.dy{border-radius:.5em;border:1px solid #a9b8bb;background:#fff;padding:.4em 0;width:4em;text-align:center;font-size:1.1em}
+.dy.done{background:#d7efd9;color:#17522a}.dy.stop{background:#fbdcdc;color:#8d1c1c}.dy.now{background:#1558b0;color:#fff}.dy.never{border-style:dashed;color:#5f7176;background:#e4eaeb}
+.two{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:.7em;min-height:0}
+.con{background:#1e1f22;color:#e6e6e6;border-radius:.6em;padding:.6em .9em;overflow:auto}
+.con .lab{color:#b0b0b0}
+.con pre{margin:.2em 0 0;font-family:Consolas,"Courier New",monospace;font-size:1.05em;line-height:1.4}
+@media(max-width:800px){:root{--u:15px}main{height:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:none}}
+
+#code{font-size:1em}.ln{min-height:1.95em}
+#q{background:#fff;border:1px solid #c5d1d3;border-radius:.6em;padding:.7em .9em;font-size:1.1em}
+#q pre{font:1.15em/1.35 Consolas,monospace;margin:.4em 0 0}
+#ask{font-size:1.3em;font-weight:600;margin:0}
+#opts{display:grid;gap:.5em}#opts button{text-align:left;font-size:1.1em;padding:.6em 1em}
+#opts .yes{background:#1d6b35;color:#fff;border-color:#1d6b35}#opts .no{background:#fbdcdc;color:#8d1c1c;border-color:#8d1c1c}
+#msg{font-size:1.1em}
+</style>
+</head>
+<body><main>
+<header><div id="tabs"></div><div><button id="rs">Start again</button><button id="nx" class="main">Next question</button></div></header>
+<div id="code" tabindex="0" role="region" aria-label="Your code so far"></div>
+<div class="side"><div id="q"></div><span class="lab" id="st"></span><p id="ask"></p><div id="opts"></div><p id="msg" aria-live="polite"></p></div>
+</main><script>{
+const $=i=>document.getElementById(i);
+const RX=/(\/\/.*)|("[^"]*")|\b(int|double|for|while|do|new|if|break|continue)\b|\b(Scanner|System)\b|\b(nextInt|nextDouble|println|printf|print)\b|(\d+)/g,CL=['cm','st','kw','cl','me','nu'];
+const paint=(box,L)=>box.replaceChildren(...L.map(([z,on])=>{const e=document.createElement('div');e.className='ln'+(on?' on':'');let a=0;
+ for(const h of z.matchAll(RX)){e.append(z.slice(a,h.index));const y=document.createElement('span');y.className=CL[h.slice(1).findIndex(v=>v!==undefined)];y.textContent=h[0];e.append(y);a=h.index+h[0].length}
+ e.append(z.slice(a)||(a?'':' '));return e}));
+
+// step: question, options, index of the right one, why. code: [step that shows it, text]
+const S=[
+{t:'Cafe branches',q:"Guru Muda Cafe tracks 2 branches over 3 days. Print each branch's total sale.",
+ steps:[['Each what? This is the outer loop',['Each day','Each branch','Each sale'],1,'We print one total for each branch'],
+ ['What is inside each branch?',['3 days','2 branches','1 total'],0,'Every branch has 3 days, so days is the inner loop'],
+ ['Which inner loop fits?',['while','do-while','for'],2,'We know it is exactly 3 days'],
+ ['Where does total = 0 go?',['Before the outer loop','Inside outer, before inner','Inside the inner loop'],1,'It must restart for every branch'],
+ ['When do we print?',['After the inner loop','Inside the inner loop','After both loops'],0,'After all 3 days, once per branch']],
+ code:[[1,'for (int b = 1; b <= 2; b++) {'],[4,'    double total = 0;'],[2,'    // loop 3 days here',3,'    for (int d = 1; d <= 3; d++) {'],[3,'        double sale = sc.nextDouble();'],[4,'        total += sale;'],[3,'    }'],[5,'    System.out.println("Branch " + b + ": " + total);'],[1,'}']]},
+{t:'Customers',q:'Serve 2 customers. Each customer enters drink prices and types -1 when done. Print each bill.',
+ steps:[['Each what? This is the outer loop',['Each customer','Each drink','Each price'],0,'We print one bill for each customer'],
+ ['Which outer loop fits?',['while','for','do-while'],1,'We know there are 2 customers'],
+ ['Which inner loop fits?',['for, 3 times','for, 2 times','while, until -1'],2,'We do not know how many drinks each one buys'],
+ ['What stops the inner loop?',['price != -1 becomes false','price == 0','bill is more than 20'],0,'-1 is the sentinel value'],
+ ['What goes last inside the while?',['Print the bill','Read the next price','bill = 0'],1,'Without it, price never changes: infinite loop']],
+ code:[[2,'for (int c = 1; c <= 2; c++) {'],[3,'    double bill = 0;'],[3,'    double price = sc.nextDouble();'],[3,'    while (/* when? */) {',4,'    while (price != -1) {'],[4,'        bill += price;'],[5,'        price = sc.nextDouble();'],[3,'    }'],[5,'    System.out.println("Customer " + c + ": " + bill);'],[2,'}']]},
+{t:'Stars going down',q:'Print this pattern.',pre:'* * * *\n* * *\n* *\n*',
+ steps:[['How many rows?',['3','5','4'],2,'4 rows, so the outer loop runs 4 times'],
+ ['Count the stars in each row',['4, 3, 2, 1','1, 2, 3, 4','4, 4, 4, 4'],0,'It goes down by 1 each row'],
+ ['Which condition gives 4, 3, 2, 1?',['col <= row','col <= 5 - row','col <= 4'],1,'Row 1: 5 - 1 = 4. Row 4: 5 - 4 = 1'],
+ ['What do we print?',['col + " "','row + " "','"* "'],2,'The symbol is always the same'],
+ ['Where does println() go?',['Inside the inner loop','After the inner loop','After both loops'],1,'One new line after each row']],
+ code:[[1,'for (int row = 1; row <= 4; row++) {'],[2,'    for (int col = 1; /* ? */; col++) {',3,'    for (int col = 1; col <= 5 - row; col++) {'],[4,'        System.out.print("* ");'],[2,'    }'],[5,'    System.out.println();'],[1,'}']]},
+{t:'Same number',q:'Print this pattern.',pre:'1\n2 2\n3 3 3',
+ steps:[['How many rows?',['3','6','2'],0,'3 rows, so the outer loop runs 3 times'],
+ ['Count the numbers in each row',['3, 2, 1','3, 3, 3','1, 2, 3'],2,'It goes up by 1 each row'],
+ ['Which condition gives 1, 2, 3?',['col <= 3','col <= row','col <= 4 - row'],1,'Same as the row number'],
+ ['What do we print?',['row + " "','col + " "','"* "'],0,'Row 2 prints 2 2, so it follows the row'],
+ ['Where does println() go?',['Before the inner loop','Inside the inner loop','After the inner loop'],2,'One new line after each row']],
+ code:[[1,'for (int row = 1; row <= 3; row++) {'],[2,'    for (int col = 1; /* ? */; col++) {',3,'    for (int col = 1; col <= row; col++) {'],[4,'        System.out.print(row + " ");'],[2,'    }'],[5,'    System.out.println();'],[1,'}']]}];
+let s=0,i=0,ok=false;
+S.forEach((x,n)=>{const b=document.createElement('button');b.textContent=x.t;b.onclick=()=>{s=n;i=0;show()};$('tabs').append(b)});
+function code(){const lv=i+(ok?1:0);paint($('code'),S[s].code.map(c=>{let t='',a=c[0];if(lv>=a)t=c[1];if(c[2]&&lv>=c[2]){t=c[3];a=c[2]}return [t,ok&&t&&a==lv]}))}
+function show(){ok=false;const X=S[s],p=X.steps[i];
+ [...$('tabs').children].forEach((b,n)=>b.setAttribute('aria-pressed',n==s));
+ $('q').textContent=X.q;if(X.pre){const e=document.createElement('pre');e.textContent=X.pre;$('q').append(e)}
+ $('st').textContent='Question '+(i+1)+' of '+X.steps.length;$('ask').textContent=p[0];$('msg').textContent='Choose an answer. The code will appear on the left';
+ $('opts').replaceChildren(...p[1].map((o,n)=>{const b=document.createElement('button');b.textContent=o;b.onclick=()=>{if(ok)return;if(n==p[2]){ok=true;b.className='yes';$('msg').textContent='Correct! '+p[3]+(i==X.steps.length-1?'. You finished the code!':'');code()}else{b.className='no';$('msg').textContent='Not yet. Look at the question again and try another one'}};return b}));
+ $('nx').textContent=i<X.steps.length-1?'Next question':s<S.length-1?'Next challenge':'Back to first';code()}
+$('nx').onclick=()=>{if(!ok){$('msg').textContent='Choose the correct answer first';return}if(i<S[s].steps.length-1)i++;else{s=(s+1)%S.length;i=0}show()};
+$('rs').onclick=()=>{i=0;show()};show()}</script></body></html>

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nested loops</title>
+<style>
+:root{color-scheme:light;--u:min(2.3vh,1.08vw)}
+*{box-sizing:border-box}
+body{margin:0;background:#eef3f3;color:#1d2b2f;font-family:"Segoe UI",system-ui,sans-serif;font-size:var(--u)}
+main{height:100vh;padding:1em;display:grid;grid-template-columns:54fr 46fr;grid-template-rows:auto minmax(0,1fr);gap:.8em}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.6em;justify-content:space-between}
+header div,#modes{display:flex;flex-wrap:wrap;gap:.5em}
+button{font:inherit;padding:.45em 1em;border-radius:.5em;border:1px solid #8aa0a5;background:#fff;color:#1d2b2f;cursor:pointer}
+button.main,button[aria-pressed=true]{background:#1558b0;border-color:#1558b0;color:#fff}
+#modes button.bad[aria-pressed=true]{background:#a52222;border-color:#a52222}
+#modes button.ok[aria-pressed=true]{background:#1d6b35;border-color:#1d6b35}
+button:focus-visible{outline:3px solid #e0a800;outline-offset:2px}
+#code{background:#1e1f22;border-radius:.7em;padding:.8em 0;overflow:auto;display:flex;flex-direction:column;justify-content:center;font-size:1.12em}
+.ln{font-family:Consolas,"Courier New",monospace;line-height:1.95;padding:0 .9em;white-space:pre;color:#e6e6e6;border-left:.3em solid transparent}
+.ln.on{background:#4a4420;border-left-color:#ffd54a}
+.kw{color:#ff9e64}.st{color:#a5d66f}.nu{color:#7cc7ff}.cm{color:#9a9a9a}.cl{color:#5fd3c4}.me{color:#e3c7ff}
+.side{display:flex;flex-direction:column;gap:.7em;min-height:0}
+#msg{margin:0;background:#fff3c4;color:#4d3b00;border-radius:.6em;padding:.5em .9em;font-size:1.2em;font-weight:600;min-height:3.4em;display:flex;align-items:center}
+#vars{display:flex;gap:.7em}
+#vars div,.br{flex:1;background:#fff;border:1px solid #c5d1d3;border-radius:.6em;padding:.45em .8em}
+.lab{font-size:.85em;color:#50646a;display:block}
+#vars b{font-size:1.5em;font-weight:600}
+#grid{display:grid;gap:.6em}
+.br{display:flex;align-items:center;gap:.6em}
+.br .lab{width:4.5em;font-size:1em}
+.br.on{border-color:#1558b0;background:#e3eefb}
+.dy{border-radius:.5em;border:1px solid #a9b8bb;background:#fff;padding:.4em 0;width:4em;text-align:center;font-size:1.1em}
+.dy.done{background:#d7efd9;color:#17522a}.dy.stop{background:#fbdcdc;color:#8d1c1c}.dy.now{background:#1558b0;color:#fff}.dy.never{border-style:dashed;color:#5f7176;background:#e4eaeb}
+.two{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:.7em;min-height:0}
+.con{background:#1e1f22;color:#e6e6e6;border-radius:.6em;padding:.6em .9em;overflow:auto}
+.con .lab{color:#b0b0b0}
+.con pre{margin:.2em 0 0;font-family:Consolas,"Courier New",monospace;font-size:1.05em;line-height:1.4}
+@media(max-width:800px){:root{--u:15px}main{height:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:none}}
+#code{font-size:.9em}.con pre{white-space:pre-wrap}</style>
+</head>
+<body>
+<main>
+<header><div id="tabs"></div><div><button id="rs">Reset</button><button id="bk">Back</button><button id="pl">Play</button><button id="nx" class="main">Next step</button></div></header>
+<div id="code" tabindex="0" role="region" aria-label="Java code"></div>
+<div class="side">
+<div id="modes"></div>
+<p id="msg" aria-live="polite"></p>
+<div id="vars"></div><div id="grid"></div>
+<div class="two"><div class="con"><span class="lab">Console output</span><pre id="out"></pre></div><div class="con"><span class="lab" id="wl"></span><pre id="want"></pre></div></div>
+</div>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i);
+const loop=(v,n,p)=>p+'for (int '+v+' = 1; '+v+' <= '+n+'; '+v+'++) {';
+const P='System.out.print',NL='System.out.println();';
+// each build(mode) fills frames through add(line, message, vars, row, cell, state)
+
+const D=[[120,150.5,95],[200,180,210.5]],f2=x=>x.toFixed(2);
+const S=[
+{t:'Cinema seats',rows:['Row 1','Row 2','Row 3'],cells:[1,2,3].map(()=>['S1','S2','S3','S4']),modes:[['3 rows x 4 seats = 12','']],
+ code:m=>[loop('row',3,''),'    '+P+'("Row " + row + ": ");',loop('seat',4,'    '),'        '+P+'("S" + seat + " ");','    }','    '+NL,'}'],
+ want:'Row 1: S1 S2 S3 S4\nRow 2: S1 S2 S3 S4\nRow 3: S1 S2 S3 S4',
+ run(m,add,out){for(let r=1;r<=3;r++){add(0,'Outer loop: go to row '+r,{row:r,seat:'-'},r);out('Row '+r+': ');add(1,'Print the row label',{row:r,seat:'-'},r);
+  for(let c=1;c<=4;c++){out('S'+c+' ');add(3,c==1&&r>1?'seat starts from 1 again!':'Check seat '+c,{row:r,seat:c},r,c,'done')}
+  add(2,'Is 5 <= 4? False, inner loop stops',{row:r,seat:5},r);out('\n');add(5,'Row '+r+' finished. New line',{row:r,seat:'-'},r)}
+  add(0,'row is 4, so the outer loop stops',{row:4,seat:'-'})}},
+{t:'Cafe branches',rows:['Branch 1','Branch 2'],cells:D.map(r=>r.map(f2)),modes:[['2 branches x 3 days','']],
+ code:m=>[loop('b',2,''),'    double total = 0;','    double peak = 0;',loop('d',3,'    '),'        double sale = sc.nextDouble();','        total += sale;','        if (sale > peak) peak = sale;','    }','    System.out.printf("Branch %d -> Total: RM %.2f | Peak: RM %.2f%n", b, total, peak);','}'],
+ want:'Branch 1 -> Total: RM 365.50 | Peak: RM 150.50\nBranch 2 -> Total: RM 590.50 | Peak: RM 210.50',
+ run(m,add,out){for(let b=1;b<=2;b++){let T=0,K=0;add(0,'Go to branch '+b,{b,d:'-',total:'-',peak:'-'},b);
+  const v=d=>({b,d,total:f2(T),peak:f2(K)});add(1,b>1?'New branch, so total goes back to 0':'total starts at 0',{b,d:'-',total:f2(0),peak:'-'},b);add(2,b>1?'peak goes back to 0 too':'peak starts at 0',v('-'),b);
+  for(let d=1;d<=3;d++){const x=D[b-1][d-1];add(4,'Day '+d+': read '+f2(x),v(d),b,d,'now');const q=T;T+=x;add(5,f2(q)+' + '+f2(x)+' = '+f2(T),v(d),b);const y=x>K,o=K;if(y)K=x;add(6,'Is '+f2(x)+' > '+f2(o)+'? '+(y?'Yes, new peak':'No, keep the old peak'),v(d),b,d,'done')}
+  out('Branch '+b+' -> Total: RM '+f2(T)+' | Peak: RM '+f2(K)+'\n');add(8,'3 days done, print branch '+b,v('-'),b)}}}];
+const RX=/(\/\/.*)|("[^"]*")|\b(int|double|for|while|do|new|if|break|continue)\b|\b(Scanner|System)\b|\b(nextInt|nextDouble|println|printf|print)\b|(\d+)/g,CL=['cm','st','kw','cl','me','nu'];
+let s=0,m=0,k=0,t=null,F=[];
+S.forEach((x,i)=>{const b=document.createElement('button');b.textContent=x.t;b.onclick=()=>{s=i;m=0;build()};$('tabs').append(b)});
+function build(){stop();const X=S[s];k=0;F=[];
+ [...$('tabs').children].forEach((b,i)=>b.setAttribute('aria-pressed',i==s));
+ $('modes').replaceChildren(...(X.modes||[['Wrong code','bad'],['Fixed code','ok']]).map((d,i)=>{const b=document.createElement('button');b.textContent=d[0];b.className=d[1];b.setAttribute('aria-pressed',i==m);b.onclick=()=>{m=i;build()};return b}));
+ $('code').replaceChildren(...X.code(m).map(z=>{const e=document.createElement('div');e.className='ln';let a=0;
+  for(const h of z.matchAll(RX)){e.append(z.slice(a,h.index));const y=document.createElement('span');y.className=CL[h.slice(1).findIndex(v=>v!==undefined)];y.textContent=h[0];e.append(y);a=h.index+h[0].length}
+  e.append(z.slice(a));return e}));
+ $('wl').textContent=X.wl||'What we want';$('want').textContent=typeof X.want=='function'?X.want(m):X.want;
+ let o='',C=X.cells.map(r=>r.map(()=>''));
+ const add=(l,msg,v,r,c,st)=>{
+  if(st){if(c)C[r-1][c-1]=st;else C[r-1]=C[r-1].map(()=>st)}
+  F.push({l,msg,v,r,o,C:C.map(q=>[...q])})};
+ X.run(m,add,z=>{o+=z});
+ const v0=Object.fromEntries(Object.keys(F[0].v).map(q=>[q,'-']));
+ F.unshift({l:-1,msg:'Click Next step to start',v:v0,o:'',C:X.cells.map(r=>r.map(()=>''))});
+ draw()}
+function draw(){const f=F[k],X=S[s];$('msg').textContent=f.msg;$('out').textContent=f.o;
+ [...$('code').children].forEach((e,i)=>e.classList.toggle('on',i==f.l));
+ $('vars').innerHTML=Object.entries(f.v).map(([a,b])=>'<div><span class="lab">'+a+'</span><b>'+b+'</b></div>').join('');
+ $('grid').innerHTML=X.rows.map((r,i)=>'<div class="br'+(f.r==i+1?' on':'')+'"><span class="lab">'+r+'</span>'+X.cells[i].map((c,j)=>'<div class="dy '+f.C[i][j]+'">'+c+'</div>').join('')+'</div>').join('')}
+function stop(){clearInterval(t);t=null;$('pl').textContent='Play'}
+function go(n){const x=k+n;if(x>=0&&x<F.length){k=x;draw()}if(k==F.length-1)stop()}
+$('nx').onclick=()=>{stop();go(1)};
+$('bk').onclick=()=>{stop();go(-1)};
+$('pl').onclick=()=>{if(t){stop();return}if(k==F.length-1)k=0;draw();$('pl').textContent='Pause';t=setInterval(()=>go(1),1400)};
+$('rs').onclick=()=>{stop();k=0;draw()};
+document.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();stop();go(d)}});
+build();
+}
+</script>
+</body>
+</html>

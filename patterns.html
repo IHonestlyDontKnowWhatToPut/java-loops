@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Printing patterns</title>
+<style>
+:root{color-scheme:light;--u:min(2.3vh,1.08vw)}
+*{box-sizing:border-box}
+body{margin:0;background:#eef3f3;color:#1d2b2f;font-family:"Segoe UI",system-ui,sans-serif;font-size:var(--u)}
+main{height:100vh;padding:1em;display:grid;grid-template-columns:54fr 46fr;grid-template-rows:auto minmax(0,1fr);gap:.8em}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.6em;justify-content:space-between}
+header div,#modes{display:flex;flex-wrap:wrap;gap:.5em}
+button{font:inherit;padding:.45em 1em;border-radius:.5em;border:1px solid #8aa0a5;background:#fff;color:#1d2b2f;cursor:pointer}
+button.main,button[aria-pressed=true]{background:#1558b0;border-color:#1558b0;color:#fff}
+#modes button.bad[aria-pressed=true]{background:#a52222;border-color:#a52222}
+#modes button.ok[aria-pressed=true]{background:#1d6b35;border-color:#1d6b35}
+button:focus-visible{outline:3px solid #e0a800;outline-offset:2px}
+#code{background:#1e1f22;border-radius:.7em;padding:.8em 0;overflow:auto;display:flex;flex-direction:column;justify-content:center;font-size:1.12em}
+.ln{font-family:Consolas,"Courier New",monospace;line-height:1.95;padding:0 .9em;white-space:pre;color:#e6e6e6;border-left:.3em solid transparent}
+.ln.on{background:#4a4420;border-left-color:#ffd54a}
+.kw{color:#ff9e64}.st{color:#a5d66f}.nu{color:#7cc7ff}.cm{color:#9a9a9a}.cl{color:#5fd3c4}.me{color:#e3c7ff}
+.side{display:flex;flex-direction:column;gap:.7em;min-height:0}
+#msg{margin:0;background:#fff3c4;color:#4d3b00;border-radius:.6em;padding:.5em .9em;font-size:1.2em;font-weight:600;min-height:3.4em;display:flex;align-items:center}
+#vars{display:flex;gap:.7em}
+#vars div,.br{flex:1;background:#fff;border:1px solid #c5d1d3;border-radius:.6em;padding:.45em .8em}
+.lab{font-size:.85em;color:#50646a;display:block}
+#vars b{font-size:1.5em;font-weight:600}
+#grid{display:grid;gap:.6em}
+.br{display:flex;align-items:center;gap:.6em}
+.br .lab{width:4.5em;font-size:1em}
+.br.on{border-color:#1558b0;background:#e3eefb}
+.dy{border-radius:.5em;border:1px solid #a9b8bb;background:#fff;padding:.4em 0;width:4em;text-align:center;font-size:1.1em}
+.dy.done{background:#d7efd9;color:#17522a}.dy.stop{background:#fbdcdc;color:#8d1c1c}.dy.now{background:#1558b0;color:#fff}.dy.never{border-style:dashed;color:#5f7176;background:#e4eaeb}
+.two{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:.7em;min-height:0}
+.con{background:#1e1f22;color:#e6e6e6;border-radius:.6em;padding:.6em .9em;overflow:auto}
+.con .lab{color:#b0b0b0}
+.con pre{margin:.2em 0 0;font-family:Consolas,"Courier New",monospace;font-size:1.05em;line-height:1.4}
+@media(max-width:800px){:root{--u:15px}main{height:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:none}}
+#g{display:grid;grid-template-columns:auto repeat(5,1fr);gap:.4em;align-content:center;background:#fff;border:1px solid #c5d1d3;border-radius:.6em;padding:.7em}
+#g span{display:flex;align-items:center;font-size:.9em;color:#50646a;padding-right:.4em}#g span.on{color:#1558b0;font-weight:700}
+#g .dy{width:auto;padding:.3em 0;min-height:2em}#g .dy.no{border-style:dashed;background:#f3f6f6}
+.con pre{font-size:1.3em}
+</style>
+</head>
+<body>
+<main>
+<header><div id="modes"></div><div><button id="rs">Reset</button><button id="bk">Back</button><button id="pl">Play</button><button id="nx" class="main">Next step</button></div></header>
+<div id="code" tabindex="0" role="region" aria-label="Java code"></div>
+<div class="side">
+<p id="msg" aria-live="polite"></p>
+<div id="vars"></div>
+<div class="two"><div id="g" role="img" aria-label="Grid of rows and columns"></div><div class="con"><span class="lab">Console output</span><pre id="out"></pre></div></div>
+</div>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i);
+const S=[
+['Triangle','col <= row','col',r=>r],
+['Rectangle','col <= 5','col',r=>5],
+['Upside-down triangle','col <= 6 - row','col',r=>6-r],
+['Same number in a row','col <= row','row',r=>r]];
+const RX=/(\/\/.*)|("[^"]*")|\b(int|double|for|while|new|if|break|continue)\b|\b(Scanner|System)\b|\b(nextInt|println|print)\b|(\d+)/g,CL=['cm','st','kw','cl','me','nu'];
+let m=0,k=0,t=null,F=[];
+function build(){stop();k=0;const [n,cond,pv,lim]=S[m];
+ $('modes').replaceChildren(...S.map((x,i)=>{const b=document.createElement('button');b.textContent=x[0];b.setAttribute('aria-pressed',i==m);b.onclick=()=>{m=i;build()};return b}));
+ const L=['// Outer = Rows','for (int row = 1; row <= 5; row++) {','    // Inner = Columns','    for (int col = 1; '+cond+'; col++) {','        System.out.print('+pv+' + " ");','    }','    System.out.println();','}'];
+ $('code').replaceChildren(...L.map(z=>{const e=document.createElement('div');e.className='ln';let a=0;
+  for(const h of z.matchAll(RX)){e.append(z.slice(a,h.index));const y=document.createElement('span');y.className=CL[h.slice(1).findIndex(v=>v!==undefined)];y.textContent=h[0];e.append(y);a=h.index+h[0].length}
+  e.append(z.slice(a));return e}));
+ let o='';F=[{l:-1,msg:'Click Next step to start',r:'-',c:'-',q:'-',o,d:[]}];const d=[];
+ const add=(l,msg,r,c,q)=>F.push({l,msg,r,c,q,o,d:d.map(x=>[...x])});
+ for(let r=1;r<=5;r++){const q=lim(r);add(1,'Go to row '+r,r,'-','-');d.push([]);
+  add(3,cond.includes('6')?'6 - '+r+' = '+q+', so print '+q+(q>1?' numbers':' number'):cond=='col <= 5'?'Every row prints 5 numbers':'Row '+r+' prints '+q+(q>1?' numbers':' number'),r,1,q);
+  for(let c=1;c<=q;c++){const v=pv=='col'?c:r;o+=v+' ';d[r-1].push(v);add(4,'col = '+c+', print '+pv+': '+v,r,c,q)}
+  add(3,'Is '+(q+1)+' <= '+q+'? False, inner loop stops',r,q+1,q);
+  o+='\n';add(6,'println() goes to a new line',r,'-','-')}
+ add(1,'row is 6, so the outer loop stops. Done!',6,'-','-');draw()}
+function draw(){const f=F[k];$('msg').textContent=f.msg;$('out').textContent=f.o;
+ [...$('code').children].forEach((e,i)=>e.classList.toggle('on',i==f.l));
+ $('vars').innerHTML=[['row',f.r],['col',f.c],['col stops after',f.q]].map(([a,b])=>'<div><span class="lab">'+a+'</span><b>'+b+'</b></div>').join('');
+ let h='';for(let r=1;r<=5;r++){h+='<span class="'+(f.r==r?'on':'')+'">Row '+r+'</span>';for(let c=1;c<=5;c++){const v=f.d[r-1]?.[c-1];h+='<div class="dy '+(v===undefined?'no':f.l==4&&f.r==r&&f.c==c?'now':'done')+'">'+(v??'')+'</div>'}}
+ $('g').innerHTML=h}
+function stop(){clearInterval(t);t=null;$('pl').textContent='Play'}
+function go(n){const x=k+n;if(x>=0&&x<F.length){k=x;draw()}if(k==F.length-1)stop()}
+$('nx').onclick=()=>{stop();go(1)};
+$('bk').onclick=()=>{stop();go(-1)};
+$('pl').onclick=()=>{if(t){stop();return}if(k==F.length-1)k=0;draw();$('pl').textContent='Pause';t=setInterval(()=>go(1),900)};
+$('rs').onclick=()=>{stop();k=0;draw()};
+document.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();stop();go(d)}});
+build();
+}
+</script>
+</body>
+</html>
